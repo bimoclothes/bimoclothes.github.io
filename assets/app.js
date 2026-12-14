@@ -69,7 +69,8 @@
   var t = function () { return T[lang]; };
   var cname = function (k) { return COLORS[k][lang]; };
   var money = function (n) { return n + t().egp; };
-  var priceText = function (n) { return C.SHOW_PRICES ? money(C.PRICES[n]) : t().ask; };
+  var oldOf = function (n) { return C.OLD && C.OLD[n] > C.PRICES[n] ? C.OLD[n] : 0; };
+  var priceText = function (n) { return C.SHOW_PRICES ? money(C.PRICES[n]) + (oldOf(n) ? ' ' + t().was + money(oldOf(n)) : '') : t().ask; };
   var sizeText = function (s) { return !s ? t().noSize : s === '125+' ? t().overMsg : t().sizeWord + s; };
   var dot = function (k) { return '<span class="dot" style="--a:' + COLORS[k].a + ';--b:' + COLORS[k].b + '"></span>'; };
 
@@ -98,7 +99,7 @@
     var s = t(), lines = [intro || s.intro];
     for (var i = 0; i < state.qty; i++) lines.push(s.setLine(state.qty > 1 ? i + 1 : 0, cname(state.sets[i].color), sizeText(state.sets[i].size)));
     lines.push(s.mQty + state.qty);
-    if (C.SHOW_PRICES) lines.push(s.mTotal + money(C.PRICES[state.qty]) + s.mFree);
+    if (C.SHOW_PRICES) lines.push(s.mTotal + priceText(state.qty) + s.mFree);
     lines.push(s.mPay);
     if (fieldValue('weight')) lines.push(s.mWeight + digits(fieldValue('weight')) + ' ' + s.kg);
     var gov = fieldValue('gov');
@@ -119,7 +120,7 @@
   function ownMessage(a) { return a.getAttribute(lang === 'en' ? 'data-msg-en' : 'data-msg') || (lang === 'en' ? 'Hello, I would like to order a BIMO set.' : 'السلام عليكم، عايز أطلب طقم BIMO.'); }
   function withPrice(msg, qty) {
     if (!qty || !C.SHOW_PRICES) return msg;
-    return msg + (lang === 'en' ? ' Price: ' : ' السعر: ') + money(C.PRICES[qty]);
+    return msg + (lang === 'en' ? ' Price: ' : ' السعر: ') + priceText(qty);
   }
   function messageFor(a) {
     var src = a.getAttribute('data-src');
@@ -218,9 +219,9 @@
       return '<div class="f"><label for="f-' + n + '">' + label + '</label>' + control + '<p class="err" id="e-' + n + '"></p></div>';
     };
     var pick = function (n, label) {
-      var save = C.PRICES[1] * n - C.PRICES[n];
+      var save = oldOf(n) ? oldOf(n) - C.PRICES[n] : 0;
       return '<label class="pick"><input type="radio" name="qty" value="' + n + '"><span class="box"><span class="pick-name">' + label + '</span>' +
-        (C.SHOW_PRICES ? '<span class="pick-price">' + money(C.PRICES[n]) + '</span>' + (save ? '<span class="pick-save">' + s.save + money(save) + '</span>' : '') : '') + '</span></label>';
+        (C.SHOW_PRICES ? '<span class="pick-price">' + money(C.PRICES[n]) + (oldOf(n) ? ' <s style="opacity:.6;font-weight:600">' + money(oldOf(n)) + '</s>' : '') + '</span>' + (save ? '<span class="pick-save">' + s.save + money(save) + '</span>' : '') : '') + '</span></label>';
     };
     mount.innerHTML =
       '<div class="builder"><div class="gallery"><div class="viewer"><div class="track" id="track" tabindex="0" role="group" aria-label="' + s.photos + '"></div>' +
@@ -628,16 +629,20 @@
     $$('[data-price]').forEach(function (e) {
       var n = e.getAttribute('data-price'), prefix = e.getAttribute(lang === 'en' ? 'data-prefix-en' : 'data-prefix') || '';
       e.textContent = C.SHOW_PRICES ? prefix + money(C.PRICES[n]) : t().ask;
+      if (C.SHOW_PRICES && oldOf(n) && !(e.parentElement && e.parentElement.querySelector('[data-was="' + n + '"]'))) {
+        var o = document.createElement('small'); o.style.cssText = 'display:inline-block;margin-inline-start:8px;font-size:.78em;font-weight:600;opacity:.75';
+        o.innerHTML = t().was + '<s>' + money(oldOf(n)) + '</s>'; e.appendChild(o);
+      }
     });
     $$('[data-save]').forEach(function (e) {
       var n = +e.getAttribute('data-save');
-      var off = (C.OLD_SINGLE || C.PRICES[1]) * n - C.PRICES[n];
+      var off = oldOf(n) ? oldOf(n) - C.PRICES[n] : 0;
       e.hidden = !C.SHOW_PRICES || off <= 0;
       e.textContent = t().save + money(off);
     });
     $$('[data-was]').forEach(function (e) {
-      var k = +e.getAttribute('data-was'), was = (C.OLD_SINGLE || C.PRICES[1]) * k;
-      e.hidden = !C.SHOW_PRICES || was <= C.PRICES[k];
+      var k = +e.getAttribute('data-was'), was = oldOf(k);
+      e.hidden = !C.SHOW_PRICES || !was;
       e.innerHTML = t().was + '<s>' + money(was) + '</s>';
     });
   }

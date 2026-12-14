@@ -2,7 +2,8 @@
 window.BIMO_CONFIG = {
   SHOW_PRICES: true,                       // false = every price on every page becomes "السعر على واتساب"
   PRICES: { 1: 800, 2: 1600, 3: 2400 },    // EGP for 1, 2 and 3 sets
-  OLD_SINGLE: 900,                         // regular price of one set, shown struck through
+  // Regular prices, shown struck through while the limited offer runs. When it ends: copy these into PRICES and set SPECIAL to ''.
+  OLD: { 1: 900, 2: 1700, 3: 2550 },
   SPECIAL: { ar: '🔥 عرض خاص لفترة محدودة: الطقم بـ 800 جنيه بدل 900', en: '🔥 Limited-time offer: 800 EGP a set instead of 900' },  // '' or delete = no banner
   PHONE: '01026829906',
   WHATSAPP: 'https://wa.me/201026829906',
