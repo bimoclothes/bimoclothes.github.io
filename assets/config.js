@@ -3,7 +3,7 @@ window.BIMO_CONFIG = {
   SHOW_PRICES: true,                       // false = every price on every page becomes "السعر على واتساب"
   PRICES: { 1: 800, 2: 1600, 3: 2400 },    // EGP for 1, 2 and 3 sets
   OLD_SINGLE: 900,                         // regular price of one set, shown struck through
-  SPECIAL: { ar: '🔥 عرض خاص جدًا: الطقم بـ 800 جنيه بدل 900', en: '🔥 Very special offer: 800 EGP a set instead of 900' },  // '' or delete = no banner
+  SPECIAL: { ar: '🔥 عرض خاص لفترة محدودة: الطقم بـ 800 جنيه بدل 900', en: '🔥 Limited-time offer: 800 EGP a set instead of 900' },  // '' or delete = no banner
   PHONE: '01026829906',
   WHATSAPP: 'https://wa.me/201026829906',
   MESSENGER: 'https://m.me/bimoclothes.official',
