@@ -616,18 +616,29 @@
 
   /* ---------- prices ---------- */
   function paintPrices() {
+    var bar = document.getElementById('special');
+    if (C.SHOW_PRICES && C.SPECIAL) {
+      if (!bar) {
+        bar = document.createElement('a'); bar.id = 'special'; bar.href = 'offers.html';
+        bar.style.cssText = 'display:block;text-align:center;padding:10px 12px;background:#b3261e;color:#fff;font-weight:800;font-size:1rem;line-height:1.5;text-decoration:none';
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
+      bar.textContent = C.SPECIAL[lang === 'en' ? 'en' : 'ar'];
+    }
     $$('[data-price]').forEach(function (e) {
       var n = e.getAttribute('data-price'), prefix = e.getAttribute(lang === 'en' ? 'data-prefix-en' : 'data-prefix') || '';
       e.textContent = C.SHOW_PRICES ? prefix + money(C.PRICES[n]) : t().ask;
     });
     $$('[data-save]').forEach(function (e) {
       var n = +e.getAttribute('data-save');
-      e.hidden = !C.SHOW_PRICES;
-      e.textContent = t().save + money(C.PRICES[1] * n - C.PRICES[n]);
+      var off = (C.OLD_SINGLE || C.PRICES[1]) * n - C.PRICES[n];
+      e.hidden = !C.SHOW_PRICES || off <= 0;
+      e.textContent = t().save + money(off);
     });
     $$('[data-was]').forEach(function (e) {
-      e.hidden = !C.SHOW_PRICES;
-      e.innerHTML = t().was + '<s>' + money(C.PRICES[1] * +e.getAttribute('data-was')) + '</s>';
+      var k = +e.getAttribute('data-was'), was = (C.OLD_SINGLE || C.PRICES[1]) * k;
+      e.hidden = !C.SHOW_PRICES || was <= C.PRICES[k];
+      e.innerHTML = t().was + '<s>' + money(was) + '</s>';
     });
   }
 
